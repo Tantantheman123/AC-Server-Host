@@ -1,0 +1,783 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ac="clr-namespace:AcHost;assembly=THISAPP"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="AC Server Host" Width="1440" Height="860" MinWidth="1080" MinHeight="680"
+        Background="#070506" Foreground="#F4F1F1" FontFamily="Segoe UI" FontSize="14"
+        WindowStyle="None" WindowStartupLocation="CenterScreen" UseLayoutRounding="True" AllowDrop="True">
+  <shell:WindowChrome.WindowChrome>
+    <shell:WindowChrome CaptionHeight="40" ResizeBorderThickness="6" GlassFrameThickness="0,0,0,1" CornerRadius="0"/>
+  </shell:WindowChrome.WindowChrome>
+  <Window.Resources>
+    <SolidColorBrush x:Key="Panel" Color="#110C0D"/>
+    <SolidColorBrush x:Key="Field" Color="#1E1719"/>
+    <SolidColorBrush x:Key="Edge" Color="#33272A"/>
+    <SolidColorBrush x:Key="Muted" Color="#A89C9F"/>
+    <SolidColorBrush x:Key="Accent" Color="#C8102E"/>
+    <SolidColorBrush x:Key="Hot" Color="#FF4D62"/>
+    <SolidColorBrush x:Key="Pill" Color="#B31A1315"/>
+    <FontFamily x:Key="Icons">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+    <LinearGradientBrush x:Key="Shade" StartPoint="0,0" EndPoint="0,1">
+      <GradientStop Color="#66070506" Offset="0"/><GradientStop Color="#1A070506" Offset="0.35"/>
+      <GradientStop Color="#D9070506" Offset="0.72"/><GradientStop Color="#FF0D0809" Offset="1"/>
+    </LinearGradientBrush>
+
+    <Style x:Key="Icon" TargetType="TextBlock">
+      <Setter Property="FontFamily" Value="{StaticResource Icons}"/><Setter Property="FontSize" Value="15"/>
+      <Setter Property="VerticalAlignment" Value="Center"/><Setter Property="HorizontalAlignment" Value="Center"/>
+    </Style>
+    <Style x:Key="Head" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="19"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style x:Key="Label" TargetType="TextBlock">
+      <Setter Property="Foreground" Value="{StaticResource Muted}"/><Setter Property="FontSize" Value="12.5"/><Setter Property="Margin" Value="0,12,0,4"/>
+    </Style>
+    <Style x:Key="PillBox" TargetType="Border">
+      <Setter Property="Background" Value="{StaticResource Pill}"/><Setter Property="CornerRadius" Value="13"/>
+      <Setter Property="Padding" Value="10,4"/><Setter Property="Margin" Value="0,0,6,0"/>
+      <Setter Property="BorderBrush" Value="{StaticResource Edge}"/><Setter Property="BorderThickness" Value="1"/>
+    </Style>
+    <Style x:Key="PillText" TargetType="TextBlock"><Setter Property="FontSize" Value="12.5"/><Setter Property="FontWeight" Value="SemiBold"/></Style>
+    <Style x:Key="Card" TargetType="Border">
+      <Setter Property="CornerRadius" Value="12"/><Setter Property="Margin" Value="0,0,16,16"/>
+      <Setter Property="BorderBrush" Value="{StaticResource Edge}"/><Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="RenderTransformOrigin" Value="0.5,0.5"/>
+      <Setter Property="RenderTransform"><Setter.Value><ScaleTransform/></Setter.Value></Setter>
+      <Style.Triggers><Trigger Property="IsMouseOver" Value="True">
+        <Setter Property="BorderBrush" Value="{StaticResource Accent}"/><Setter Property="Panel.ZIndex" Value="1"/>
+        <Trigger.EnterActions><BeginStoryboard><Storyboard>
+          <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1.018" Duration="0:0:0.2"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction></DoubleAnimation>
+          <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1.018" Duration="0:0:0.2"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction></DoubleAnimation>
+        </Storyboard></BeginStoryboard></Trigger.EnterActions>
+        <Trigger.ExitActions><BeginStoryboard><Storyboard>
+          <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1" Duration="0:0:0.25"/>
+          <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1" Duration="0:0:0.25"/>
+        </Storyboard></BeginStoryboard></Trigger.ExitActions>
+      </Trigger></Style.Triggers>
+    </Style>
+    <Style x:Key="Box" TargetType="Border">
+      <Setter Property="Background" Value="{StaticResource Panel}"/><Setter Property="CornerRadius" Value="12"/><Setter Property="Padding" Value="16"/>
+      <Setter Property="BorderBrush" Value="{StaticResource Edge}"/><Setter Property="BorderThickness" Value="1"/>
+    </Style>
+
+    <Style TargetType="TextBox">
+      <Setter Property="Background" Value="{StaticResource Field}"/><Setter Property="Foreground" Value="#F4F1F1"/>
+      <Setter Property="CaretBrush" Value="#F4F1F1"/><Setter Property="SelectionBrush" Value="{StaticResource Accent}"/>
+      <Setter Property="BorderBrush" Value="{StaticResource Edge}"/><Setter Property="Padding" Value="9,7"/>
+      <Setter Property="Template"><Setter.Value>
+        <ControlTemplate TargetType="TextBox">
+          <Border x:Name="b" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="8">
+            <Grid>
+              <TextBlock x:Name="hint" Text="{TemplateBinding Tag}" Foreground="{StaticResource Muted}" Margin="12,7" Visibility="Collapsed"/>
+              <ScrollViewer x:Name="PART_ContentHost"/>
+            </Grid>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="Text" Value=""><Setter TargetName="hint" Property="Visibility" Value="Visible"/></Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="{StaticResource Hot}"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value></Setter>
+    </Style>
+
+    <Style TargetType="Button">
+      <Setter Property="Background" Value="#2A2023"/><Setter Property="Foreground" Value="#F4F1F1"/>
+      <Setter Property="Padding" Value="14,8"/><Setter Property="Cursor" Value="Hand"/><Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="shell:WindowChrome.IsHitTestVisibleInChrome" Value="True"/>
+      <Setter Property="Template"><Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <!-- The outer box never moves, so the button can't slip away from under the mouse when it rises. -->
+          <Grid Background="Transparent">
+            <Border x:Name="shade" CornerRadius="8" Background="Black" Opacity="0" Margin="3,5,3,-3" IsHitTestVisible="False"/>
+            <Grid x:Name="body">
+              <Grid.RenderTransform><TranslateTransform/></Grid.RenderTransform>
+              <Border x:Name="b" Background="{TemplateBinding Background}" CornerRadius="8" Padding="{TemplateBinding Padding}" BorderThickness="1" BorderBrush="Transparent">
+                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+              </Border>
+              <Border x:Name="lit" CornerRadius="8" Background="White" Opacity="0" IsHitTestVisible="False"/>
+              <ac:RaceRing x:Name="ring" Opacity="0" Margin="-4" Corner="11"/>
+            </Grid>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Trigger.EnterActions>
+                <BeginStoryboard x:Name="lap"><Storyboard>
+                  <DoubleAnimation Storyboard.TargetName="ring" Storyboard.TargetProperty="Lap" From="0" To="1" Duration="0:0:1.8" RepeatBehavior="Forever"/>
+                </Storyboard></BeginStoryboard>
+                <BeginStoryboard><Storyboard>
+                  <DoubleAnimation Storyboard.TargetName="ring" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.15"/>
+                  <DoubleAnimation Storyboard.TargetName="lit" Storyboard.TargetProperty="Opacity" To="0.07" Duration="0:0:0.15"/>
+                  <DoubleAnimation Storyboard.TargetName="shade" Storyboard.TargetProperty="Opacity" To="0.55" Duration="0:0:0.18"/>
+                  <DoubleAnimation Storyboard.TargetName="body" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)" To="-3" Duration="0:0:0.18">
+                    <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                  </DoubleAnimation>
+                </Storyboard></BeginStoryboard>
+              </Trigger.EnterActions>
+              <Trigger.ExitActions>
+                <PauseStoryboard BeginStoryboardName="lap"/>
+                <BeginStoryboard><Storyboard>
+                  <DoubleAnimation Storyboard.TargetName="ring" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.22"/>
+                  <DoubleAnimation Storyboard.TargetName="lit" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.22"/>
+                  <DoubleAnimation Storyboard.TargetName="shade" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.22"/>
+                  <DoubleAnimation Storyboard.TargetName="body" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)" To="0" Duration="0:0:0.22">
+                    <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                  </DoubleAnimation>
+                </Storyboard></BeginStoryboard>
+              </Trigger.ExitActions>
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="#F4F1F1"/></Trigger>
+            <Trigger Property="IsPressed" Value="True"><Setter TargetName="b" Property="Opacity" Value="0.75"/></Trigger>
+            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="b" Property="Opacity" Value="0.4"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value></Setter>
+    </Style>
+    <Style x:Key="Red" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="Background" Value="{StaticResource Accent}"/></Style>
+    <Style x:Key="Small" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="FontFamily" Value="{StaticResource Icons}"/><Setter Property="FontWeight" Value="Normal"/><Setter Property="FontSize" Value="14"/><Setter Property="Padding" Value="11,10"/>
+    </Style>
+    <Style x:Key="Chrome" TargetType="Button" BasedOn="{StaticResource Small}">
+      <Setter Property="Background" Value="Transparent"/><Setter Property="FontSize" Value="10"/><Setter Property="Width" Value="44"/><Setter Property="Height" Value="34"/><Setter Property="Padding" Value="0"/>
+    </Style>
+
+    <Style x:Key="Nav" TargetType="RadioButton">
+      <Setter Property="Foreground" Value="#D8CFD1"/><Setter Property="Cursor" Value="Hand"/><Setter Property="Margin" Value="0,0,0,10"/><Setter Property="GroupName" Value="nav"/>
+      <Setter Property="Template"><Setter.Value>
+        <ControlTemplate TargetType="RadioButton">
+          <Grid Width="40" Height="40"><Border x:Name="h" CornerRadius="9" Background="#2A2023" Opacity="0"/><Border x:Name="b" CornerRadius="9" Background="Transparent" BorderThickness="1" BorderBrush="Transparent">
+            <TextBlock Style="{StaticResource Icon}" FontSize="18" Text="{TemplateBinding Content}"/>
+          </Border></Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="h" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.14"/></Storyboard></BeginStoryboard></Trigger.EnterActions><Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="h" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.22"/></Storyboard></BeginStoryboard></Trigger.ExitActions></Trigger>
+            <Trigger Property="IsChecked" Value="True"><Setter TargetName="b" Property="Background" Value="{StaticResource Accent}"/><Setter Property="Foreground" Value="White"/></Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="#F4F1F1"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value></Setter>
+    </Style>
+    <Style x:Key="Seg" TargetType="RadioButton">
+      <Setter Property="Foreground" Value="#F4F1F1"/><Setter Property="Cursor" Value="Hand"/><Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Template"><Setter.Value>
+        <ControlTemplate TargetType="RadioButton">
+          <Border x:Name="b" Background="{StaticResource Field}" CornerRadius="8" Padding="14,7" BorderThickness="1" BorderBrush="{StaticResource Edge}">
+            <ContentPresenter HorizontalAlignment="Center"/>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsChecked" Value="True"><Setter TargetName="b" Property="Background" Value="{StaticResource Accent}"/></Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="#F4F1F1"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value></Setter>
+    </Style>
+    <Style TargetType="CheckBox">
+      <Setter Property="Foreground" Value="#F4F1F1"/><Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template"><Setter.Value>
+        <ControlTemplate TargetType="CheckBox">
+          <DockPanel Background="Transparent">
+            <Border x:Name="b" Width="18" Height="18" CornerRadius="4" BorderThickness="1" BorderBrush="#6B5A5E" Background="{StaticResource Field}" VerticalAlignment="Center">
+              <Path x:Name="tick" Data="M3,8 L7,12 L13,4" Stroke="White" StrokeThickness="2" Visibility="Hidden"/>
+            </Border>
+            <ContentPresenter Margin="10,0,0,0" VerticalAlignment="Center"/>
+          </DockPanel>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsChecked" Value="True">
+              <Setter TargetName="b" Property="Background" Value="{StaticResource Accent}"/><Setter TargetName="b" Property="BorderBrush" Value="{StaticResource Accent}"/>
+              <Setter TargetName="tick" Property="Visibility" Value="Visible"/>
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="#F4F1F1"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value></Setter>
+    </Style>
+    <Style TargetType="ListBox">
+      <Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="#F4F1F1"/><Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
+    </Style>
+    <Style TargetType="ListBoxItem">
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="Focusable" Value="False"/>
+      <Setter Property="Template"><Setter.Value>
+        <ControlTemplate TargetType="ListBoxItem">
+          <Grid Background="Transparent" Margin="0,0,4,2"><Border x:Name="h" CornerRadius="8" Background="#1E1719" Opacity="0"/><Border Padding="8,5"><ContentPresenter/></Border></Grid>
+          <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="h" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.14"/></Storyboard></BeginStoryboard></Trigger.EnterActions><Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="h" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.22"/></Storyboard></BeginStoryboard></Trigger.ExitActions></Trigger></ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value></Setter>
+    </Style>
+    <Style TargetType="ScrollBar">
+      <Setter Property="Width" Value="8"/><Setter Property="MinWidth" Value="8"/>
+      <Setter Property="Template"><Setter.Value>
+        <ControlTemplate TargetType="ScrollBar">
+          <Track x:Name="PART_Track" IsDirectionReversed="True">
+            <Track.Thumb><Thumb><Thumb.Template><ControlTemplate TargetType="Thumb"><Border Background="#4A383C" CornerRadius="4"/></ControlTemplate></Thumb.Template></Thumb></Track.Thumb>
+          </Track>
+        </ControlTemplate>
+      </Setter.Value></Setter>
+    </Style>
+    <Style TargetType="Slider">
+      <Setter Property="IsSnapToTickEnabled" Value="True"/><Setter Property="Height" Value="28"/><Setter Property="Cursor" Value="Hand"/><Setter Property="IsMoveToPointEnabled" Value="True"/>
+      <Setter Property="Template"><Setter.Value>
+        <ControlTemplate TargetType="Slider">
+          <Grid Background="Transparent">
+            <ac:SliderFace/>
+            <Track x:Name="PART_Track">
+              <Track.Thumb><Thumb><Thumb.Template><ControlTemplate TargetType="Thumb"><Ellipse Width="16" Height="16" Fill="Transparent"/></ControlTemplate></Thumb.Template></Thumb></Track.Thumb>
+            </Track>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value></Setter>
+    </Style>
+
+    <ItemsPanelTemplate x:Key="CardGrid">
+      <UniformGrid VerticalAlignment="Top" Columns="{Binding Tag, RelativeSource={RelativeSource AncestorType=ItemsControl}}"/>
+    </ItemsPanelTemplate>
+
+    <DataTemplate x:Key="TrackCard">
+      <Border Style="{StaticResource Card}" Height="236" Background="#171012">
+        <Grid>
+          <Border CornerRadius="11"><Border.Background><ImageBrush ImageSource="{Binding Thumb}" Stretch="UniformToFill"/></Border.Background></Border>
+          <Border CornerRadius="11" Background="{StaticResource Shade}"/>
+          <StackPanel VerticalAlignment="Bottom" Margin="14">
+            <TextBlock Text="{Binding Name}" FontSize="18" FontWeight="Bold" TextWrapping="Wrap" MaxHeight="50" TextTrimming="CharacterEllipsis"/>
+            <TextBlock Text="{Binding Detail}" Foreground="#D8CFD1" FontSize="12.5" Margin="0,3,0,10"/>
+            <Button Style="{StaticResource Red}" Tag="track" Content="{Binding Tag, RelativeSource={RelativeSource AncestorType=ScrollViewer}}"/>
+          </StackPanel>
+        </Grid>
+      </Border>
+    </DataTemplate>
+  </Window.Resources>
+
+  <Grid x:Name="Root">
+    <Grid.RowDefinitions><RowDefinition Height="40"/><RowDefinition/></Grid.RowDefinitions>
+    <Grid.ColumnDefinitions><ColumnDefinition Width="58"/><ColumnDefinition Width="270"/><ColumnDefinition/></Grid.ColumnDefinitions>
+
+    <!-- title bar -->
+    <DockPanel Grid.ColumnSpan="3" Background="#0B0809">
+      <Button x:Name="WinClose" DockPanel.Dock="Right" Style="{StaticResource Chrome}" Content="&#xE8BB;" AutomationProperties.Name="Close"/>
+      <Button x:Name="WinMax" DockPanel.Dock="Right" Style="{StaticResource Chrome}" Content="&#xE922;" AutomationProperties.Name="Maximize"/>
+      <Button x:Name="WinMin" DockPanel.Dock="Right" Style="{StaticResource Chrome}" Content="&#xE921;" AutomationProperties.Name="Minimize"/>
+      <Path Data="M0,16 L6,0 L11,0 L5,16 Z M9,16 L15,0 L20,0 L14,16 Z" Fill="{StaticResource Accent}" Margin="19,0,10,0" VerticalAlignment="Center"/>
+      <TextBlock Text="AC Server Host" FontWeight="SemiBold" VerticalAlignment="Center"/>
+      <TextBlock x:Name="VersionText" Foreground="{StaticResource Muted}" Margin="8,0,0,0" VerticalAlignment="Center" HorizontalAlignment="Left"/>
+    </DockPanel>
+
+    <!-- icon bar -->
+    <DockPanel Grid.Row="1" Background="#0B0809">
+      <RadioButton x:Name="NavSettings" DockPanel.Dock="Bottom" Style="{StaticResource Nav}" Content="&#xE713;" ToolTip="Settings" AutomationProperties.Name="Settings" HorizontalAlignment="Center"/>
+      <RadioButton x:Name="NavGuide" DockPanel.Dock="Bottom" Style="{StaticResource Nav}" Content="&#xE897;" ToolTip="Install guide" AutomationProperties.Name="Install guide" HorizontalAlignment="Center"/>
+      <StackPanel HorizontalAlignment="Center" Margin="0,14,0,0">
+        <RadioButton x:Name="NavHome" Style="{StaticResource Nav}" Content="&#xE80F;" ToolTip="My setups" AutomationProperties.Name="My setups" IsChecked="True"/>
+        <RadioButton x:Name="NavJoin" Style="{StaticResource Nav}" Content="&#xE716;" ToolTip="Join a friend" AutomationProperties.Name="Join a friend"/>
+        <RadioButton x:Name="NavLive" Style="{StaticResource Nav}" Content="&#xE774;" ToolTip="Live server" AutomationProperties.Name="Live server"/>
+        <RadioButton x:Name="NavMods" Style="{StaticResource Nav}" Content="&#xE8B7;" ToolTip="Mod manager" AutomationProperties.Name="Mod manager"/>
+      </StackPanel>
+    </DockPanel>
+
+    <!-- players panel -->
+    <Border Grid.Row="1" Grid.Column="1" Background="{StaticResource Panel}" BorderBrush="{StaticResource Edge}" BorderThickness="1,1,1,0" CornerRadius="10,0,0,0" Padding="16,14">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,12">
+          <TextBlock Text="Players" FontSize="16" FontWeight="SemiBold"/>
+          <Border Background="{StaticResource Field}" CornerRadius="6" Padding="8,2" Margin="8,0,0,0"><TextBlock x:Name="PlayerCount" Text="0" FontSize="12.5" FontWeight="SemiBold"/></Border>
+        </StackPanel>
+        <Border DockPanel.Dock="Top" Height="1" Background="{StaticResource Edge}" Margin="0,0,0,10"/>
+        <StackPanel x:Name="VoicePart" DockPanel.Dock="Bottom" Visibility="Collapsed" Margin="0,10,0,0">
+          <Border Height="1" Background="{StaticResource Edge}" Margin="0,0,0,10"/>
+          <DockPanel>
+            <Button x:Name="VoiceMute" DockPanel.Dock="Right" Tag="voicemute" Content="Mute me" Padding="8,3" FontSize="12"/>
+            <Ellipse x:Name="VoiceDot" Width="9" Height="9" Margin="0,0,8,0" VerticalAlignment="Center"/>
+            <TextBlock x:Name="VoiceText" TextWrapping="Wrap" FontSize="12.5" VerticalAlignment="Center" Margin="0,0,6,0"/>
+          </DockPanel>
+          <ListBox x:Name="Talkers" MaxHeight="190" Margin="0,8,0,0" AutomationProperties.Name="Players with voice chat">
+            <ListBox.ItemTemplate><DataTemplate>
+              <DockPanel>
+                <Button DockPanel.Dock="Right" Tag="mutetalker" Content="{Binding MuteText}" Padding="8,3" FontSize="12"/>
+                <TextBlock Style="{StaticResource Icon}" Text="&#xE767;" Foreground="{StaticResource Hot}" Opacity="{Binding Lit}" Margin="0,0,8,0"/>
+                <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+              </DockPanel>
+            </DataTemplate></ListBox.ItemTemplate>
+          </ListBox>
+        </StackPanel>
+        <StackPanel x:Name="BanPart" DockPanel.Dock="Bottom" Visibility="Collapsed">
+          <TextBlock x:Name="BanHead" Style="{StaticResource Label}"/>
+          <ListBox x:Name="Bans" MaxHeight="190" AutomationProperties.Name="Banned players">
+            <ListBox.ItemTemplate><DataTemplate>
+              <DockPanel>
+                <Button DockPanel.Dock="Right" Tag="unban" Content="Unban" Padding="8,3" FontSize="12"/>
+                <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+              </DockPanel>
+            </DataTemplate></ListBox.ItemTemplate>
+          </ListBox>
+        </StackPanel>
+        <Grid>
+          <TextBlock x:Name="NoPlayers" TextWrapping="Wrap" Foreground="{StaticResource Muted}"/>
+          <ListBox x:Name="Players" AutomationProperties.Name="Players">
+            <ListBox.ItemTemplate><DataTemplate>
+              <StackPanel Margin="0,2">
+                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                <TextBlock Text="{Binding CarName}" Foreground="#A89C9F" FontSize="12" TextTrimming="CharacterEllipsis"/>
+                <UniformGrid Columns="2" Margin="0,6,0,2">
+                  <Button Tag="kick" Content="Kick" Padding="8,4" FontSize="12.5" Margin="0,0,3,0"/>
+                  <Button Tag="ban" Content="Ban" Padding="8,4" FontSize="12.5" Margin="3,0,0,0" Style="{StaticResource Red}"/>
+                </UniformGrid>
+              </StackPanel>
+            </DataTemplate></ListBox.ItemTemplate>
+          </ListBox>
+        </Grid>
+      </DockPanel>
+    </Border>
+
+    <DockPanel Grid.Row="1" Grid.Column="2">
+      <!-- new version -->
+      <Border x:Name="UpdateBar" DockPanel.Dock="Top" Background="#2B0E14" BorderBrush="{StaticResource Accent}" BorderThickness="0,0,0,1" Padding="24,10" Visibility="Collapsed">
+        <DockPanel>
+          <Button DockPanel.Dock="Right" Tag="update" Style="{StaticResource Red}" Content="Update now" Margin="8,0,0,0"/>
+          <Button DockPanel.Dock="Right" Tag="updatelater" Content="Later" Margin="16,0,0,0"/>
+          <TextBlock x:Name="UpdateText" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap"/>
+        </DockPanel>
+      </Border>
+      <!-- status line -->
+      <Border DockPanel.Dock="Bottom" Background="#0B0809" BorderBrush="{StaticResource Edge}" BorderThickness="0,1,0,0" Padding="24,10">
+        <DockPanel>
+          <Button x:Name="StopBar" DockPanel.Dock="Right" Tag="stop" Content="Stop server" Visibility="Collapsed" Margin="16,0,0,0"/>
+          <TextBlock x:Name="Status" TextWrapping="Wrap" VerticalAlignment="Center" MinHeight="19"/>
+        </DockPanel>
+      </Border>
+
+      <Grid>
+        <!-- home: saved setups, then every track -->
+        <ScrollViewer x:Name="PageHome" Tag="Quick start" VerticalScrollBarVisibility="Auto">
+          <StackPanel Margin="24,20,8,4">
+            <DockPanel Margin="0,0,16,16">
+              <Border DockPanel.Dock="Right" Style="{StaticResource PillBox}" Padding="14,7" Margin="0" CornerRadius="17">
+                <StackPanel Orientation="Horizontal">
+                  <Ellipse x:Name="OnlineDot" Width="8" Height="8" Fill="#6B5A5E" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                  <TextBlock x:Name="OnlineText" Text="Server off" FontWeight="SemiBold"/>
+                </StackPanel>
+              </Border>
+              <TextBlock Style="{StaticResource Icon}" Text="&#xE734;" Foreground="{StaticResource Hot}" FontSize="18" Margin="0,0,10,0"/>
+              <TextBlock Style="{StaticResource Head}" Text="My setups"/>
+            </DockPanel>
+            <ItemsControl x:Name="Setups" Tag="4" ItemsPanel="{StaticResource CardGrid}" AutomationProperties.Name="My setups">
+              <ItemsControl.ItemTemplate><DataTemplate>
+                <Border Style="{StaticResource Card}" Height="330" Background="#171012">
+                  <Grid>
+                    <Border CornerRadius="11"><Border.Background><ImageBrush ImageSource="{Binding Thumb}" Stretch="UniformToFill"/></Border.Background></Border>
+                    <Border CornerRadius="11" Background="{StaticResource Shade}"/>
+                    <DockPanel Margin="12" VerticalAlignment="Top">
+                      <Button DockPanel.Dock="Right" Style="{StaticResource Small}" Tag="delete" Content="&#xE74D;" Background="#B31A1315" ToolTip="Delete this setup" AutomationProperties.Name="Delete this setup"/>
+                      <Border Style="{StaticResource PillBox}" HorizontalAlignment="Left" VerticalAlignment="Center"><TextBlock Style="{StaticResource PillText}" Text="{Binding Mode}" Foreground="#FF8A98"/></Border>
+                    </DockPanel>
+                    <StackPanel VerticalAlignment="Bottom" Margin="16">
+                      <TextBlock Text="{Binding Title}" FontSize="22" FontWeight="Bold" TextWrapping="Wrap" MaxHeight="60" TextTrimming="CharacterEllipsis"/>
+                      <TextBlock Text="{Binding TrackName}" Foreground="#D8CFD1" FontSize="13" TextTrimming="CharacterEllipsis" Margin="0,2,0,10"/>
+                      <WrapPanel Margin="0,0,0,8">
+                        <Border Style="{StaticResource PillBox}" Margin="0,0,6,6"><TextBlock Style="{StaticResource PillText}" Text="{Binding Spots}"/></Border>
+                        <Border Style="{StaticResource PillBox}" Margin="0,0,6,6"><TextBlock Style="{StaticResource PillText}" Text="{Binding CarCount}"/></Border>
+                        <Border Style="{StaticResource PillBox}" Margin="0,0,6,6"><TextBlock Style="{StaticResource PillText}" Text="{Binding Time}"/></Border>
+                      </WrapPanel>
+                      <DockPanel>
+                        <Button DockPanel.Dock="Left" Style="{StaticResource Small}" Tag="edit" Content="&#xE70F;" Margin="0,0,8,0" ToolTip="Edit this setup" AutomationProperties.Name="Edit this setup"/>
+                        <Button Style="{StaticResource Red}" Tag="start" Padding="10,10" Content="Start server"/>
+                      </DockPanel>
+                    </StackPanel>
+                  </Grid>
+                </Border>
+              </DataTemplate></ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Button Tag="new" HorizontalAlignment="Left" Content="+  New setup" Margin="0,0,0,26" Padding="18,10"/>
+
+            <DockPanel Margin="0,0,16,16">
+              <TextBox x:Name="HomeSearch" DockPanel.Dock="Right" Width="250" Tag="Search tracks" AutomationProperties.Name="Search tracks"/>
+              <TextBlock Style="{StaticResource Icon}" Text="&#xE7FC;" Foreground="{StaticResource Hot}" FontSize="18" Margin="0,0,10,0"/>
+              <StackPanel>
+                <TextBlock Style="{StaticResource Head}" Text="All tracks"/>
+                <TextBlock x:Name="QuickText" Foreground="{StaticResource Muted}" FontSize="12.5" TextWrapping="Wrap"/>
+              </StackPanel>
+            </DockPanel>
+            <ItemsControl x:Name="HomeTracks" Tag="4" ItemsPanel="{StaticResource CardGrid}" ItemTemplate="{StaticResource TrackCard}" AutomationProperties.Name="All tracks"/>
+          </StackPanel>
+        </ScrollViewer>
+
+        <!-- track picker -->
+        <ScrollViewer x:Name="PagePick" Tag="Use this track" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+          <StackPanel Margin="24,20,8,4">
+            <DockPanel Margin="0,0,16,16">
+              <Button DockPanel.Dock="Left" Tag="back" Content="Back" Margin="0,0,16,0"/>
+              <TextBox x:Name="PickSearch" DockPanel.Dock="Right" Width="250" Tag="Search tracks" AutomationProperties.Name="Search tracks"/>
+              <TextBlock x:Name="PickHead" Style="{StaticResource Head}" Text="Pick a track"/>
+            </DockPanel>
+            <ItemsControl x:Name="PickTracks" Tag="4" ItemsPanel="{StaticResource CardGrid}" ItemTemplate="{StaticResource TrackCard}" AutomationProperties.Name="Tracks"/>
+          </StackPanel>
+        </ScrollViewer>
+
+        <!-- setup editor -->
+        <Grid x:Name="PageEdit" Visibility="Collapsed" Margin="24,20">
+          <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+          <Grid.ColumnDefinitions><ColumnDefinition Width="340"/><ColumnDefinition/></Grid.ColumnDefinitions>
+          <DockPanel Grid.ColumnSpan="2" Margin="0,0,0,16">
+            <Button DockPanel.Dock="Left" Tag="home" Content="Back" Margin="0,0,16,0"/>
+            <Button DockPanel.Dock="Right" Tag="savestart" Style="{StaticResource Red}" Content="Save and start"/>
+            <Button DockPanel.Dock="Right" Tag="save" Content="Save" Margin="0,0,8,0"/>
+            <TextBlock x:Name="EditHead" Style="{StaticResource Head}" Text="Edit setup"/>
+          </DockPanel>
+          <Border Grid.Row="1" Style="{StaticResource Box}">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="-10,-10,-10,-10">
+              <StackPanel Margin="10,10,18,10">
+                <Border Height="150" CornerRadius="10" x:Name="EditCard" Background="#171012">
+                  <Grid>
+                    <Border CornerRadius="10"><Border.Background><ImageBrush ImageSource="{Binding Thumb}" Stretch="UniformToFill"/></Border.Background></Border>
+                    <Border CornerRadius="10" Background="{StaticResource Shade}"/>
+                    <DockPanel VerticalAlignment="Bottom" Margin="12">
+                      <Button DockPanel.Dock="Right" Tag="picktrack" Content="Change" Padding="12,6"/>
+                      <TextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="15" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    </DockPanel>
+                  </Grid>
+                </Border>
+                <TextBlock Style="{StaticResource Label}" Text="Name (friends see this too)"/>
+                <TextBox x:Name="ServerName" MaxLength="60" AutomationProperties.Name="Setup name"/>
+                <TextBlock Style="{StaticResource Label}" Text="Password (empty = no password)"/>
+                <TextBox x:Name="Password" MaxLength="30" AutomationProperties.Name="Password"/>
+                <TextBlock Style="{StaticResource Label}" Text="Mode"/>
+                <UniformGrid Columns="2">
+                  <RadioButton x:Name="ModeDrift" GroupName="mode" Style="{StaticResource Seg}" Content="Drift / cruise" Margin="0,0,4,0"/>
+                  <RadioButton x:Name="ModeRace" GroupName="mode" Style="{StaticResource Seg}" Content="Race" Margin="4,0,0,0"/>
+                </UniformGrid>
+                <TextBlock x:Name="SlotsText" Style="{StaticResource Label}"/>
+                <Slider x:Name="Slots" Minimum="1" Maximum="10" TickFrequency="1" AutomationProperties.Name="Player spots"/>
+                <TextBlock x:Name="LengthText" Style="{StaticResource Label}"/>
+                <Slider x:Name="Minutes" Minimum="30" Maximum="480" TickFrequency="30" SmallChange="30" LargeChange="30" AutomationProperties.Name="Session length"/>
+                <Slider x:Name="Laps" Minimum="1" Maximum="50" TickFrequency="1" AutomationProperties.Name="Race laps"/>
+                <TextBlock x:Name="HourText" Style="{StaticResource Label}"/>
+                <Slider x:Name="Hour" Minimum="0" Maximum="23" TickFrequency="1" AutomationProperties.Name="Time of day"/>
+                <TextBlock x:Name="WeatherText" Style="{StaticResource Label}"/>
+                <Slider x:Name="Weather" Minimum="0" Maximum="1" TickFrequency="1" AutomationProperties.Name="Weather"/>
+                <TextBlock x:Name="DamageText" Style="{StaticResource Label}"/>
+                <Slider x:Name="Damage" Minimum="0" Maximum="100" TickFrequency="10" SmallChange="10" LargeChange="10" AutomationProperties.Name="Damage"/>
+              </StackPanel>
+            </ScrollViewer>
+          </Border>
+          <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource Box}" Margin="16,0,0,0">
+            <DockPanel>
+              <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                <Button x:Name="ClearCars" DockPanel.Dock="Right" Content="Clear" Margin="8,0,0,0"/>
+                <TextBox x:Name="CarSearch" DockPanel.Dock="Right" Width="250" Tag="Search cars" AutomationProperties.Name="Search cars"/>
+                <TextBlock x:Name="CarsHead" Style="{StaticResource Head}" FontSize="16" Text="Cars"/>
+              </DockPanel>
+              <ListBox x:Name="Cars" AutomationProperties.Name="Cars">
+                <ListBox.ItemTemplate><DataTemplate>
+                  <CheckBox IsChecked="{Binding Picked}" AutomationProperties.Name="{Binding Name}">
+                    <StackPanel Orientation="Horizontal">
+                      <Border Width="84" Height="47" CornerRadius="6" Margin="0,0,12,0"><Border.Background><ImageBrush ImageSource="{Binding Thumb}" Stretch="UniformToFill"/></Border.Background></Border>
+                      <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding Detail}" Foreground="#A89C9F" FontSize="12"/>
+                      </StackPanel>
+                    </StackPanel>
+                  </CheckBox>
+                </DataTemplate></ListBox.ItemTemplate>
+              </ListBox>
+            </DockPanel>
+          </Border>
+        </Grid>
+
+        <!-- live server -->
+        <Grid x:Name="PageLive" Visibility="Collapsed">
+          <StackPanel x:Name="LiveOff" VerticalAlignment="Center" HorizontalAlignment="Center">
+            <TextBlock Style="{StaticResource Icon}" Text="&#xE774;" FontSize="44" Foreground="#4A383C"/>
+            <TextBlock Text="No server running" FontSize="19" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,14,0,16"/>
+            <Button Tag="home" Style="{StaticResource Red}" Content="Pick a setup to start"/>
+          </StackPanel>
+          <Grid x:Name="LiveOn" Visibility="Collapsed" Margin="24,20">
+            <Grid.RowDefinitions><RowDefinition Height="200"/><RowDefinition/></Grid.RowDefinitions>
+            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+            <Border x:Name="LiveCard" Grid.ColumnSpan="2" CornerRadius="12" BorderBrush="{StaticResource Edge}" BorderThickness="1" Background="#171012">
+              <Grid>
+                <Border CornerRadius="11"><Border.Background><ImageBrush ImageSource="{Binding Thumb}" Stretch="UniformToFill"/></Border.Background></Border>
+                <Border CornerRadius="11" Background="{StaticResource Shade}"/>
+                <DockPanel VerticalAlignment="Bottom" Margin="20">
+                  <Button DockPanel.Dock="Right" Tag="join" Style="{StaticResource Red}" Content="Join in Content Manager" Padding="18,11" VerticalAlignment="Bottom"/>
+                  <Button DockPanel.Dock="Right" Tag="switch" Content="Change track" Padding="18,11" VerticalAlignment="Bottom" Margin="0,0,8,0"/>
+                  <StackPanel>
+                    <TextBlock x:Name="LiveName" FontSize="28" FontWeight="Bold" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Text="{Binding Name}" Foreground="#D8CFD1" TextTrimming="CharacterEllipsis"/>
+                  </StackPanel>
+                </DockPanel>
+              </Grid>
+            </Border>
+            <Border Grid.Row="1" Style="{StaticResource Box}" Margin="0,16,8,0">
+              <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="-10,-10,-10,-10">
+                <StackPanel Margin="10,10,18,10">
+                  <TextBlock Style="{StaticResource Head}" FontSize="16" Text="Invite friends"/>
+                  <TextBlock x:Name="WebLabel" Style="{StaticResource Label}" Text="Link for friends online"/>
+                  <DockPanel>
+                    <Button x:Name="CopyWeb" DockPanel.Dock="Right" Style="{StaticResource Red}" Content="Copy" Margin="8,0,0,0"/>
+                    <TextBox x:Name="LinkWeb" IsReadOnly="True" AutomationProperties.Name="Link for friends online"/>
+                  </DockPanel>
+                  <TextBlock x:Name="NetText" TextWrapping="Wrap" Margin="0,8,0,0" FontSize="13"/>
+                  <TextBlock Style="{StaticResource Label}" Text="Link for someone in your house"/>
+                  <DockPanel>
+                    <Button x:Name="CopyLan" DockPanel.Dock="Right" Content="Copy" Margin="8,0,0,0"/>
+                    <TextBox x:Name="LinkLan" IsReadOnly="True" AutomationProperties.Name="Link for someone in your house"/>
+                  </DockPanel>
+                  <TextBlock x:Name="NeedText" TextWrapping="Wrap" Foreground="{StaticResource Muted}" Margin="0,18,0,12" FontSize="13"/>
+                  <StackPanel x:Name="SharePart" Visibility="Collapsed" Margin="0,0,0,14">
+                    <TextBlock Text="Let friends download" FontWeight="SemiBold"/>
+                    <TextBlock Text="Ticked mods get an Install mods button in your friends' app. Only tick mods you may share." Foreground="{StaticResource Muted}" FontSize="12.5" TextWrapping="Wrap" Margin="0,2,0,6"/>
+                    <ItemsControl x:Name="ShareList" AutomationProperties.Name="Mods friends can download">
+                      <ItemsControl.ItemTemplate><DataTemplate>
+                        <CheckBox Tag="share" IsChecked="{Binding On, Mode=OneWay}" Content="{Binding Name}" Margin="0,4" HorizontalAlignment="Left"/>
+                      </DataTemplate></ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                  <WrapPanel>
+                    <Button Tag="copyinvite" Style="{StaticResource Red}" Content="Copy invite message" Margin="0,0,8,8"/>
+                    <Button x:Name="PackLive" Tag="packlive" Content="Pack these mods for friends" Margin="0,0,8,8"/>
+                  </WrapPanel>
+                </StackPanel>
+              </ScrollViewer>
+            </Border>
+            <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource Box}" Margin="8,16,0,0">
+              <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Style="{StaticResource Head}" FontSize="16" Margin="0,0,0,12" Text="Server log"/>
+                <TextBox x:Name="Log" IsReadOnly="True" FontFamily="Consolas" FontSize="12" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Server log"/>
+              </DockPanel>
+            </Border>
+          </Grid>
+        </Grid>
+
+        <!-- mod manager -->
+        <DockPanel x:Name="PageMods" Visibility="Collapsed" Margin="24,20,8,0">
+          <DockPanel DockPanel.Dock="Top" Margin="0,0,16,6">
+            <Button DockPanel.Dock="Right" Tag="install" Style="{StaticResource Red}" Content="+  Install mod"/>
+            <TextBox x:Name="ModSearch" DockPanel.Dock="Right" Width="230" Margin="0,0,8,0" Tag="Search mods" AutomationProperties.Name="Search mods"/>
+            <TextBlock Style="{StaticResource Icon}" Text="&#xE8B7;" Foreground="{StaticResource Hot}" FontSize="18" Margin="0,0,10,0"/>
+            <TextBlock Style="{StaticResource Head}" Text="Mod manager"/>
+          </DockPanel>
+          <TextBlock DockPanel.Dock="Top" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,16,12" Text="Drop a .zip, .rar or .7z anywhere on this window to install it. Cars and tracks that came with the game aren't listed."/>
+          <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,16">
+            <RadioButton x:Name="ModTracks" GroupName="mods" Style="{StaticResource Seg}" Content="Tracks" IsChecked="True" Margin="0,0,8,0"/>
+            <RadioButton x:Name="ModCars" GroupName="mods" Style="{StaticResource Seg}" Content="Cars"/>
+          </StackPanel>
+          <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="-24,-10,0,0">
+            <ItemsControl x:Name="Mods" Margin="24,10,0,4" Tag="4" ItemsPanel="{StaticResource CardGrid}" AutomationProperties.Name="Mods">
+              <ItemsControl.ItemTemplate><DataTemplate>
+                <Border Style="{StaticResource Card}" Height="236" Background="#171012">
+                  <Grid>
+                    <Border CornerRadius="11" Opacity="{Binding Fade}"><Border.Background><ImageBrush ImageSource="{Binding Thumb}" Stretch="UniformToFill"/></Border.Background></Border>
+                    <Border CornerRadius="11" Background="{StaticResource Shade}"/>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Top" Margin="12">
+                      <Border Style="{StaticResource PillBox}"><TextBlock Style="{StaticResource PillText}" Text="{Binding StateText}"/></Border>
+                      <Border Style="{StaticResource PillBox}"><TextBlock Style="{StaticResource PillText}" Text="{Binding Size}"/></Border>
+                    </StackPanel>
+                    <StackPanel VerticalAlignment="Bottom" Margin="14">
+                      <TextBlock Text="{Binding Name}" FontSize="16" FontWeight="Bold" TextWrapping="Wrap" MaxHeight="44" TextTrimming="CharacterEllipsis"/>
+                      <TextBlock Text="{Binding Id}" Foreground="#D8CFD1" FontSize="12" Margin="0,2,0,10" TextTrimming="CharacterEllipsis"/>
+                      <DockPanel>
+                        <Button DockPanel.Dock="Right" Style="{StaticResource Small}" Tag="remove" Content="&#xE74D;" Margin="6,0,0,0" ToolTip="Remove (goes to the Recycle Bin)" AutomationProperties.Name="Remove"/>
+                        <Button DockPanel.Dock="Right" Tag="pack" Content="Pack" Margin="6,0,0,0" ToolTip="Make a zip to send to friends"/>
+                        <Button Tag="toggle" Content="{Binding ToggleText}"/>
+                      </DockPanel>
+                    </StackPanel>
+                  </Grid>
+                </Border>
+              </DataTemplate></ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+        </DockPanel>
+
+        <!-- join a friend -->
+        <ScrollViewer x:Name="PageJoin" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+          <StackPanel Margin="24,20,8,4">
+            <DockPanel Margin="0,0,16,16">
+              <Button DockPanel.Dock="Right" Tag="refreshfriends" Content="Refresh"/>
+              <TextBlock Style="{StaticResource Icon}" Text="&#xE716;" Foreground="{StaticResource Hot}" FontSize="18" Margin="0,0,10,0"/>
+              <TextBlock Style="{StaticResource Head}" Text="Join a friend"/>
+            </DockPanel>
+            <Border Style="{StaticResource Box}" Margin="0,0,16,20">
+              <StackPanel>
+                <TextBlock Text="Got a link?" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                <DockPanel>
+                  <Button DockPanel.Dock="Right" Tag="joinlink" Style="{StaticResource Red}" Content="Join" Padding="26,8" Margin="8,0,0,0"/>
+                  <TextBox x:Name="JoinBox" Tag="Paste your friend's link or address here" MaxLength="600" AutomationProperties.Name="Friend's link or address"/>
+                </DockPanel>
+              </StackPanel>
+            </Border>
+            <TextBlock Style="{StaticResource Head}" FontSize="16" Text="Friends' servers" Margin="0,0,0,12"/>
+            <TextBlock x:Name="JoinEmpty" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,16,16"/>
+            <ItemsControl x:Name="Friends" Tag="4" ItemsPanel="{StaticResource CardGrid}" AutomationProperties.Name="Friends' servers">
+              <ItemsControl.ItemTemplate><DataTemplate>
+                <Border Style="{StaticResource Card}" Height="320" Background="#171012">
+                  <Grid>
+                    <Border CornerRadius="11" Opacity="{Binding Fade}"><Border.Background><ImageBrush ImageSource="{Binding Thumb}" Stretch="UniformToFill"/></Border.Background></Border>
+                    <Border CornerRadius="11" Background="{StaticResource Shade}"/>
+                    <DockPanel Margin="12" VerticalAlignment="Top">
+                      <Button DockPanel.Dock="Right" Style="{StaticResource Small}" Tag="forget" Content="&#xE74D;" Background="#B31A1315" Visibility="{Binding ForgetShown}" ToolTip="Remove from this list" AutomationProperties.Name="Remove from this list"/>
+                      <WrapPanel VerticalAlignment="Center">
+                        <Border Style="{StaticResource PillBox}"><TextBlock Style="{StaticResource PillText}" Text="{Binding PlayersText}"/></Border>
+                        <Border Style="{StaticResource PillBox}" Visibility="{Binding LockShown}"><TextBlock Style="{StaticResource PillText}" Text="Password"/></Border>
+                      </WrapPanel>
+                    </DockPanel>
+                    <StackPanel VerticalAlignment="Bottom" Margin="16">
+                      <TextBlock Text="{Binding Title}" FontSize="19" FontWeight="Bold" TextWrapping="Wrap" MaxHeight="52" TextTrimming="CharacterEllipsis"/>
+                      <TextBlock Text="{Binding TrackName}" Foreground="#D8CFD1" FontSize="13" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+                      <TextBlock Text="{Binding Where}" Foreground="#A89C9F" FontSize="12" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+                      <TextBlock Text="{Binding Need}" Visibility="{Binding NeedShown}" Foreground="#F2B84B" FontSize="12.5" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                      <Button Tag="installfriend" Content="{Binding InstallText}" Visibility="{Binding InstallShown}" Margin="0,10,0,0"/>
+                      <Button Style="{StaticResource Red}" Tag="joinfriend" Padding="10,9" Content="Join" IsEnabled="{Binding Online}" Margin="0,10,0,0"/>
+                    </StackPanel>
+                  </Grid>
+                </Border>
+              </DataTemplate></ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </ScrollViewer>
+
+        <!-- install guide -->
+        <ScrollViewer x:Name="PageGuide" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+          <StackPanel Margin="24,20,8,4" MaxWidth="892" HorizontalAlignment="Left">
+            <DockPanel Margin="0,0,16,16">
+              <Button DockPanel.Dock="Right" Tag="recheck" Content="Check again"/>
+              <TextBlock Style="{StaticResource Icon}" Text="&#xE897;" Foreground="{StaticResource Hot}" FontSize="18" Margin="0,0,10,0"/>
+              <TextBlock Style="{StaticResource Head}" Text="Install guide"/>
+            </DockPanel>
+            <Border Style="{StaticResource Box}" Margin="0,0,16,16">
+              <StackPanel>
+                <TextBlock x:Name="GuideHead" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                <ItemsControl x:Name="GuideSteps" AutomationProperties.Name="What this PC needs">
+                  <ItemsControl.ItemTemplate><DataTemplate>
+                    <DockPanel Margin="0,8">
+                      <TextBlock Style="{StaticResource Icon}" Text="{Binding Mark}" Foreground="{Binding Color}" FontSize="18" Width="34"/>
+                      <Button DockPanel.Dock="Right" Tag="{Binding Command}" Content="{Binding Button}" Visibility="{Binding ButtonShown}" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                      <StackPanel>
+                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding Text}" Foreground="#A89C9F" FontSize="13" TextWrapping="Wrap"/>
+                      </StackPanel>
+                    </DockPanel>
+                  </DataTemplate></ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Box}" Margin="0,0,16,16">
+              <StackPanel>
+                <TextBlock Text="To join a friend" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,10"/>
+                <TextBlock TextWrapping="Wrap" LineHeight="22" Foreground="#D8CFD1"><Run Text="1.  Everything above needs a green check."/><LineBreak/><Run Text="2.  Open the Tailscale invite your friend sent and accept it. You only do this once."/><LineBreak/><Run Text="3.  Open Join a friend. When their server is running, it shows up by itself."/><LineBreak/><Run Text="4.  If you're missing mods, press Install mods. If that button isn't there, ask for a zip and drop it onto this window."/></TextBlock>
+                <Button Tag="join-page" Style="{StaticResource Red}" Content="Join a friend" HorizontalAlignment="Left" Margin="0,14,0,0"/>
+              </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Box}" Margin="0,0,16,24">
+              <StackPanel>
+                <TextBlock Text="To invite your friends" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,10"/>
+                <TextBlock TextWrapping="Wrap" LineHeight="22" Foreground="#D8CFD1"><Run Text="1.  Share this PC on Tailscale: open the menu next to it, choose Share, then Copy invite link. Send it only to people you trust."/><LineBreak/><Run Text="2.  Send them this app, so they get this guide too."/><LineBreak/><Run Text="3.  Start your server. Say yes if it asks about the firewall."/><LineBreak/><Run Text="4.  On the live page, tick the mods friends may download. For anything else, make a zip with Pack in the mod manager."/><LineBreak/><Run Text="5.  Copy the invite message and send it."/></TextBlock>
+                <WrapPanel Margin="0,14,0,0">
+                  <Button Tag="url:https://console.tailscale.com/admin/machines" Content="1. Open Tailscale" Margin="0,0,8,8"/>
+                  <Button Tag="packapp" Content="2. Save app for friends" Margin="0,0,8,8"/>
+                  <Button Tag="home" Content="3. My setups" Margin="0,0,8,8"/>
+                  <Button Tag="mods" Content="4. Mod manager" Margin="0,0,8,8"/>
+                  <Button Tag="copyinvite" Style="{StaticResource Red}" Content="5. Copy invite message" Margin="0,0,8,8"/>
+                </WrapPanel>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+
+        <!-- settings -->
+        <ScrollViewer x:Name="PageSettings" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+          <StackPanel Margin="24,20,24,20" Width="600" HorizontalAlignment="Left">
+          <TextBlock Style="{StaticResource Head}" Text="Settings" Margin="0,0,0,16"/>
+          <Border Style="{StaticResource Box}" Margin="0,0,0,16">
+            <StackPanel>
+              <TextBlock Text="Voice chat" FontSize="16" FontWeight="SemiBold"/>
+              <TextBlock Foreground="{StaticResource Muted}" FontSize="12.5" TextWrapping="Wrap" Margin="0,4,0,14" Text="Talk to players near your car. It starts by itself when your game joins a server that has it. Keep this app open while you drive, and wear headphones so your friends don't hear themselves."/>
+              <CheckBox x:Name="VoiceOn" Content="Use voice chat"/>
+              <UniformGrid Columns="2" Margin="0,14,0,0">
+                <RadioButton x:Name="VoiceHold" GroupName="talk" Style="{StaticResource Seg}" Content="Push to talk" Margin="0,0,4,0"/>
+                <RadioButton x:Name="VoiceOpen" GroupName="talk" Style="{StaticResource Seg}" Content="Open mic" Margin="4,0,0,0"/>
+              </UniformGrid>
+              <StackPanel x:Name="VoiceKeyPart" Margin="0,12,0,0"><Button x:Name="VoiceKey" Tag="voicekey"/></StackPanel>
+              <StackPanel x:Name="VoiceGatePart">
+                <TextBlock x:Name="VoiceGateText" Style="{StaticResource Label}"/>
+                <Slider x:Name="VoiceGate" Minimum="0" Maximum="100" TickFrequency="5" SmallChange="5" LargeChange="10" AutomationProperties.Name="How loud you must be before the microphone starts"/>
+              </StackPanel>
+              <TextBlock x:Name="VoiceVolumeText" Style="{StaticResource Label}"/>
+              <Slider x:Name="VoiceVolume" Minimum="0" Maximum="200" TickFrequency="10" SmallChange="10" LargeChange="20" AutomationProperties.Name="Friends' volume"/>
+              <Button x:Name="MicPick" Tag="micpick" Margin="0,12,0,0"/>
+              <Button x:Name="OutPick" Tag="outpick" Margin="0,8,0,0"/>
+              <Button x:Name="MicTest" Tag="mictest" Content="Test my microphone" Margin="0,8,0,0"/>
+              <Border Height="6" CornerRadius="3" Background="{StaticResource Field}" Width="300" HorizontalAlignment="Left" Margin="0,12,0,0"><Border x:Name="MicLevel" CornerRadius="3" Background="{StaticResource Hot}" Width="0" HorizontalAlignment="Left"/></Border>
+              <Border Height="1" Background="{StaticResource Edge}" Margin="0,18"/>
+              <CheckBox x:Name="GameOverlay" Content="Show who's talking and a menu inside the game"/>
+              <TextBlock Foreground="{StaticResource Muted}" FontSize="12.5" TextWrapping="Wrap" Margin="28,4,0,10" Text="Needs Custom Shaders Patch. If the game is open, restart it after turning this on. Drag things around and change their look in the in-game menu, under Overlay."/>
+              <Button x:Name="MenuKey" Tag="menukey"/>
+              <Button Tag="lookreset" Content="Reset overlay and menu" Margin="0,8,0,0"/>
+              <Border Height="1" Background="{StaticResource Edge}" Margin="0,18"/>
+              <CheckBox x:Name="HostVoice" Content="Allow voice chat on servers I host"/>
+              <TextBlock x:Name="VoiceRangeText" Style="{StaticResource Label}"/>
+              <Slider x:Name="VoiceRange" Minimum="30" Maximum="300" TickFrequency="10" SmallChange="10" LargeChange="50" AutomationProperties.Name="How far voices carry on my server"/>
+            </StackPanel>
+          </Border>
+          <Border Style="{StaticResource Box}">
+            <StackPanel>
+              <CheckBox x:Name="OpenRouter" Content="Open router ports for me"/>
+              <TextBlock Foreground="{StaticResource Muted}" FontSize="12.5" TextWrapping="Wrap" Margin="28,4,0,18" Text="Only used when Tailscale is off. The ports are closed again when the server stops."/>
+              <CheckBox x:Name="PublicList" Content="Show my server in the public list"/>
+              <TextBlock Foreground="{StaticResource Muted}" FontSize="12.5" TextWrapping="Wrap" Margin="28,4,0,0" Text="Off means only people with your link can find it. Needs working router ports."/>
+            </StackPanel>
+          </Border>
+          <Button Tag="terms" Content="Read the terms" HorizontalAlignment="Left" Margin="0,16,0,0"/>
+          <TextBlock x:Name="AboutText" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="2,16,0,0" FontSize="13"/>
+          </StackPanel>
+        </ScrollViewer>
+      </Grid>
+    </DockPanel>
+
+    <!-- loading -->
+    <Grid x:Name="Loader" Grid.Row="1" Grid.Column="2" Background="#FC070506" Visibility="Collapsed">
+      <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+        <Grid Width="380" Height="190">
+          <ac:RaceRing x:Name="LoadTrack" Road="True" Corner="80"/>
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+            <Ellipse x:Name="Light1" Width="24" Height="24" Margin="5"/><Ellipse x:Name="Light2" Width="24" Height="24" Margin="5"/><Ellipse x:Name="Light3" Width="24" Height="24" Margin="5"/><Ellipse x:Name="Light4" Width="24" Height="24" Margin="5"/><Ellipse x:Name="Light5" Width="24" Height="24" Margin="5"/>
+          </StackPanel>
+        </Grid>
+        <TextBlock x:Name="LoadTitle" FontSize="22" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,24,0,0" MaxWidth="620" TextTrimming="CharacterEllipsis"/>
+        <TextBlock x:Name="LoadText" Foreground="#D8CFD1" HorizontalAlignment="Center" Margin="0,6,0,0"/>
+        <Button x:Name="LoadStop" Tag="stopload" Content="Stop download" HorizontalAlignment="Center" Margin="0,20,0,0" Visibility="Collapsed"/>
+      </StackPanel>
+    </Grid>
+
+    <!-- terms -->
+    <Grid x:Name="TermsBox" Grid.Row="1" Grid.ColumnSpan="3" Background="#FF070506" Visibility="Collapsed">
+      <Border Style="{StaticResource Box}" MaxWidth="820" Margin="24" Padding="26">
+        <DockPanel>
+          <TextBlock DockPanel.Dock="Top" Text="Before you race" FontSize="24" FontWeight="Bold"/>
+          <TextBlock DockPanel.Dock="Top" Text="Terms for using AC Server Host" Foreground="{StaticResource Muted}" Margin="0,2,0,14"/>
+          <StackPanel DockPanel.Dock="Bottom" Margin="0,18,0,0">
+            <CheckBox x:Name="TermsTick" Content="I have read this, I understand it, and I will follow it"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
+              <Button x:Name="TermsQuit" Tag="quit" Content="Quit" Margin="0,0,8,0"/>
+              <Button x:Name="TermsYes" Tag="agree" Style="{StaticResource Red}" Content="I agree" Padding="26,9"/>
+              <Button x:Name="TermsClose" Tag="closeterms" Content="Close"/>
+            </StackPanel>
+          </StackPanel>
+          <ScrollViewer x:Name="TermsScroll" VerticalScrollBarVisibility="Auto">
+            <TextBlock x:Name="TermsText" TextWrapping="Wrap" LineHeight="21" Foreground="#D8CFD1" Margin="0,0,16,0"/>
+          </ScrollViewer>
+        </DockPanel>
+      </Border>
+    </Grid>
+
+    <!-- question box -->
+    <Grid x:Name="AskBox" Grid.RowSpan="2" Grid.ColumnSpan="3" Background="#B3000000" Visibility="Collapsed">
+      <Border Style="{StaticResource Box}" Width="460" VerticalAlignment="Center" HorizontalAlignment="Center" Padding="24">
+        <StackPanel>
+          <TextBlock x:Name="AskTitle" FontSize="19" FontWeight="SemiBold" TextWrapping="Wrap"/>
+          <TextBlock x:Name="AskText" Foreground="#D8CFD1" TextWrapping="Wrap" Margin="0,10,0,20"/>
+          <TextBox x:Name="AskInput" Visibility="Collapsed" MaxLength="30" Margin="0,0,0,20" AutomationProperties.Name="Password"/>
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button x:Name="AskNo" Content="Cancel" Margin="0,0,8,0" IsCancel="True"/>
+            <Button x:Name="AskYes" Style="{StaticResource Red}"/>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Grid>
+  </Grid>
+</Window>
