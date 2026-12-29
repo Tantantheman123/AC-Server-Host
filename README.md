@@ -1,6 +1,10 @@
 # AC Server Host
 
-A Windows app for hosting and joining Assetto Corsa servers with friends. Pick a track and cars, press Start server, and send your friends a link.
+**Host an Assetto Corsa server for your friends in one click.** Free Windows app with proximity voice chat, mod sharing and an in-game menu. Pick a track and cars, press Start server, and send your friends a link.
+
+### [Download for Windows](https://github.com/Tantantheman123/AC-Server-Host/releases/latest/download/AC-Server-Host.zip)
+
+Works with Content Manager and Custom Shaders Patch. Good for drifting, touge, cruising and racing with friends.
 
 > **This app was made by AI.** The code was written by Claude, an AI made by Anthropic, using Claude Code. A person came up with the ideas, made the design choices and tried it out. The code has automatic tests, but no professional programmer has reviewed it.
 
