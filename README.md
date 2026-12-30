@@ -39,6 +39,43 @@ Works with Content Manager and Custom Shaders Patch. Good for drifting, touge, c
 3. Open `AC Server Host.exe`. Windows may warn you, because the app doesn't have a paid Windows certificate.
 4. Press the question mark on the left. The install guide checks what you still need.
 
+## Play with friends, step by step
+
+**Everyone** installs the app and [Tailscale](https://tailscale.com/download/windows) first. Each person signs in to Tailscale with **their own** account. Tailscale connects your PCs, so nobody has to change their router.
+
+### If you're hosting
+
+1. Open your [Tailscale machines page](https://console.tailscale.com/admin/machines).
+2. Find your PC in the list, open the **⋯** menu next to it and choose **Share**.
+3. Copy the invite link and send it privately to your friend. Anyone who has the link can use it, so don't post it in public. For more than one friend, choose **Reusable link**.
+4. In AC Server Host, pick a setup and press **Start server**. Say yes if it asks about the firewall.
+5. On the live page, tick the mods your friends may download.
+6. Press **Copy invite message** and send it to your friend. If you set a password, make sure they have it.
+7. Keep the app open while you play. The server stops when you close it.
+
+The Tailscale invite and the join link are **two different links**. Your friend needs both, but the Tailscale invite only once.
+
+### If you're joining
+
+1. Open the **Tailscale invite** in your browser, sign in with your own Tailscale account and accept it.
+2. Check that Tailscale is connected (its icon is near the clock) and that your friend's PC is in your Tailscale list.
+3. Open AC Server Host and go to **Join a friend**. Your friend's server shows up by itself while it's running.
+4. If it doesn't show up, paste the join link under **Got a link?** and press **Join**.
+5. If you see **Install mods**, press it. You need the same track and cars as the host.
+6. Press **Join** and type the server password if it asks.
+7. Content Manager opens. Pick a car and press **Join** there.
+
+### If it says "No server answered there"
+
+Check these in order:
+
+1. **Is the server running?** The host's app must be open, with the server started.
+2. **Is Tailscale connected on both PCs?**
+3. **Did the friend accept the Tailscale invite?** The host's PC must be in the friend's Tailscale list. If it isn't, open the invite again with the same account you use in the Tailscale app.
+4. **Is it the right link?** Use **Link for friends (Tailscale)**. The link for someone in your house only works on the host's home network. If the host turned Tailscale on after starting the server, stop the server, start it again and send the new link.
+5. **Is the address the same?** If the friend's Tailscale list shows a different address for the host's PC, type that address under **Got a link?** instead.
+6. **Test it in a browser.** The friend opens `http://100.x.y.z:8081/INFO`, with the host's Tailscale address in place of `100.x.y.z`. If text with the server's name shows up, the connection works. If it never loads, go back to step 1.
+
 ## Good to know
 
 - Voice chat has been tested with pretend players, but not yet with two real people.
